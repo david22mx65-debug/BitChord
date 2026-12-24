@@ -12,7 +12,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -231,6 +235,8 @@ fun HomeScreen(
     LaunchedEffect(refreshing) { if (refreshing) moodSeed = Random.nextInt() }
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val feedReady = state !is UiState.Loading
+    val background = MaterialTheme.colorScheme.background
+    val glow = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f)
     CompositionLocalProvider(
         LocalArtworkMotion provides (artworkMotion && feedReady),
         LocalArtworkImages provides feedReady,
@@ -239,7 +245,20 @@ fun HomeScreen(
     // LocalArtworkScrolling for why that is asked rather than provided.
     PausedWhileScrolling(listState) {
 
-    Box(modifier) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(background)
+            .drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(glow, Color.Transparent),
+                        center = Offset(size.width * 0.9f, size.height * 0.04f),
+                        radius = size.maxDimension * 0.9f,
+                    ),
+                )
+            },
+    ) {
     PullToRefresh(
         refreshing = refreshing,
         onRefresh = onRefresh,
@@ -407,13 +426,29 @@ private fun HomeChipRow(
 @Composable
 private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val fill by animateColorAsState(if (selected) ink else ink.copy(alpha = CHIP_FILL_ALPHA), label = "chipFill")
-    val label by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else ink, label = "chipLabel")
+    val fill by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CHIP_FILL_ALPHA),
+        label = "chipFill",
+    )
+    val label by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.onPrimary else ink,
+        label = "chipLabel",
+    )
     Box(
         modifier = Modifier
             .height(CHIP_HEIGHT)
             .clip(CircleShape)
             .background(fill)
+            .border(
+                width = 1.dp,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
+                } else {
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                },
+                shape = CircleShape,
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
@@ -430,8 +465,8 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
 /** Same pill as Library's Playlists / Albums / Artists chips. */
 private val CHIP_HEIGHT = 34.dp
 private val CHIP_SPACING = 8.dp
-/** The unselected chip's fill: the page's ink, faint enough to sit on the backdrop. */
-private const val CHIP_FILL_ALPHA = 0.1f
+/** The unselected chip's translucent fill lets the Home backdrop show through. */
+private const val CHIP_FILL_ALPHA = 0.62f
 
 /**
  * Home's rows in the listener's order.
