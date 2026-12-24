@@ -13,10 +13,10 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/KabirSinghBhatia/BitChord/backend/clock"
-	"github.com/KabirSinghBhatia/BitChord/backend/config"
-	"github.com/KabirSinghBhatia/BitChord/backend/presence"
-	"github.com/KabirSinghBhatia/BitChord/backend/protocol"
+	"github.com/KabirSinghBhatia/StarMusic/backend/clock"
+	"github.com/KabirSinghBhatia/StarMusic/backend/config"
+	"github.com/KabirSinghBhatia/StarMusic/backend/presence"
+	"github.com/KabirSinghBhatia/StarMusic/backend/protocol"
 )
 
 func setupTestServer() *httptest.Server {
