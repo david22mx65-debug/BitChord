@@ -9,6 +9,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -46,6 +47,38 @@ private val LightColors = lightColorScheme(
     surfaceVariant = Color(0xFFF2F2F7),
     onSurfaceVariant = Color(0xFF6E6E73),
     outline = Color(0xFFE5E5EA),
+)
+
+private val HomeDarkColors = darkColorScheme(
+    primary = Color(0xFF8FE7D6),
+    onPrimary = Color(0xFF092C32),
+    secondary = Color(0xFFAAA0FF),
+    onSecondary = Color(0xFF211B51),
+    tertiary = Color(0xFFFFD18A),
+    onTertiary = Color(0xFF392604),
+    background = Color(0xFF090D21),
+    onBackground = Color(0xFFF4F5FF),
+    surface = Color(0xFF11172D),
+    onSurface = Color(0xFFF4F5FF),
+    surfaceVariant = Color(0xFF202945),
+    onSurfaceVariant = Color(0xFFB0BBD5),
+    outline = Color(0xFF3B4765),
+)
+
+private val HomeLightColors = lightColorScheme(
+    primary = Color(0xFF4E54B8),
+    onPrimary = Color.White,
+    secondary = Color(0xFF287B82),
+    onSecondary = Color.White,
+    tertiary = Color(0xFF9A641D),
+    onTertiary = Color.White,
+    background = Color(0xFFEEF3FF),
+    onBackground = Color(0xFF171C35),
+    surface = Color(0xFFF8FAFF),
+    onSurface = Color(0xFF171C35),
+    surfaceVariant = Color(0xFFE1E9F8),
+    onSurfaceVariant = Color(0xFF53617D),
+    outline = Color(0xFFC5D0E6),
 )
 
 /**
@@ -177,6 +210,17 @@ fun BitChordTheme(
             font == AppFont.LEGACY -> LegacyTypography
             else -> BitChordTypography
         },
+        content = content,
+    )
+}
+
+/** Gives only the Home feed its aurora palette; the player and app chrome keep the app theme. */
+@Composable
+fun HomeFeedTheme(content: @Composable () -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    MaterialTheme(
+        colorScheme = if (dark) HomeDarkColors else HomeLightColors,
+        typography = MaterialTheme.typography,
         content = content,
     )
 }

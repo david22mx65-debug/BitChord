@@ -396,6 +396,7 @@ import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.theme.BitChordTheme
+import com.music.bitchord.ui.theme.HomeFeedTheme
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
 import com.music.bitchord.data.canvas.keyColors
@@ -3702,77 +3703,79 @@ private fun BitChordApp(
                                     },
                                 )
                             } else when ((destination as? AppDestination.Tab)?.index ?: selectedTab) {
-                                TAB_HOME -> HomeScreen(
-                                    state = if (selectedHomeChip != null) visibleHomeChipFeed else visibleHomeState,
-                                    listState = homeListState,
-                                    currentSong = player.song,
-                                    isPlaying = player.isPlaying,
-                                    title = stringResource(R.string.listen_now),
-                                    signedIn = signedIn,
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
-                                    onItemClick = { item, shelfTitle ->
-                                        val song = shelfSong(item)
-                                        // Hoisted because ShelfItem lives in :shared, and
-                                        // Kotlin will not smart-cast a public nullable
-                                        // property declared in another module.
-                                        val browseId = item.browseId
-                                        when {
-                                            song != null -> playRadio(
-                                                song,
-                                                QueueSource(shelfTitle, PlaybackSourceType.HOME),
-                                            )
-                                            browseId != null -> viewModel.openDetail(
-                                                browseId = browseId,
-                                                title = item.title,
-                                                subtitle = item.subtitle,
-                                                thumbnailUrl = item.thumbnailUrl,
-                                            )
-                                        }
-                                    },
-                                    onItemLongPress = onShelfLongPress,
-                                    onRetry = {
-                                        selectedHomeChip?.let(viewModel::selectHomeChip) ?: viewModel.loadHome()
-                                    },
-                                    refreshing = MainViewModel.Feed.HOME in refreshing,
-                                    onRefresh = { viewModel.refresh(MainViewModel.Feed.HOME) },
-                                    pullState = homePull,
-                                    contentPadding = listPadding,
-                                    onLoadMore = if (selectedHomeChip != null) viewModel::loadMoreHomeChip else viewModel::loadMoreHome,
-                                    loadingMore = if (selectedHomeChip != null) homeChipLoadingMore else homeLoadingMore,
-                                    chips = homeChips,
-                                    selectedChip = selectedHomeChip,
-                                    onChipSelect = if (hideHomeChips) null else { chip ->
-                                        viewModel.selectHomeChip(chip)
-                                        // The chip row is at the head of the feed; a new feed starts there.
-                                        scope.launch { homeListState.scrollToItem(0) }
-                                    },
-                                    recentlyPlayedLoading = homeRecentlyPlayedLoading && !hideRecents,
-                                    topPicks = topPicks,
-                                    topPicksLoading = topPicksLoading,
-                                    listenerName = account?.name,
-                                    // Neither shelf is drawn without its callback.
-                                    onTopPickClick = openTopPick.takeUnless { hideTopPicks },
-                                    onMoodClick = playMood.takeUnless { hideHomeMoods },
-                                    onMoodsShowAll = { navigator.push(AppRoute.Moods) },
-                                    // Nothing on Home is seen while the greeting covers it.
-                                    artworkMotion = artworkMotion,
-                                    replayYear = replayYearBadge,
-                                    homeLayout = homeLayout,
-                                    onSantaCapTap = playChristmas,
-                                    onTopPickLongPress = { pick ->
-                                        pick.browseId?.let { browseId ->
-                                            onShelfLongPress(
-                                                ShelfItem(
-                                                    title = pick.title,
-                                                    subtitle = pick.artistName.orEmpty(),
-                                                    thumbnailUrl = pick.images.firstOrNull(),
-                                                    videoId = null,
+                                TAB_HOME -> HomeFeedTheme {
+                                    HomeScreen(
+                                        state = if (selectedHomeChip != null) visibleHomeChipFeed else visibleHomeState,
+                                        listState = homeListState,
+                                        currentSong = player.song,
+                                        isPlaying = player.isPlaying,
+                                        title = stringResource(R.string.listen_now),
+                                        signedIn = signedIn,
+                                        onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                        onItemClick = { item, shelfTitle ->
+                                            val song = shelfSong(item)
+                                            // Hoisted because ShelfItem lives in :shared, and
+                                            // Kotlin will not smart-cast a public nullable
+                                            // property declared in another module.
+                                            val browseId = item.browseId
+                                            when {
+                                                song != null -> playRadio(
+                                                    song,
+                                                    QueueSource(shelfTitle, PlaybackSourceType.HOME),
+                                                )
+                                                browseId != null -> viewModel.openDetail(
                                                     browseId = browseId,
-                                                ),
-                                            )
-                                        }
-                                    },
-                                )
+                                                    title = item.title,
+                                                    subtitle = item.subtitle,
+                                                    thumbnailUrl = item.thumbnailUrl,
+                                                )
+                                            }
+                                        },
+                                        onItemLongPress = onShelfLongPress,
+                                        onRetry = {
+                                            selectedHomeChip?.let(viewModel::selectHomeChip) ?: viewModel.loadHome()
+                                        },
+                                        refreshing = MainViewModel.Feed.HOME in refreshing,
+                                        onRefresh = { viewModel.refresh(MainViewModel.Feed.HOME) },
+                                        pullState = homePull,
+                                        contentPadding = listPadding,
+                                        onLoadMore = if (selectedHomeChip != null) viewModel::loadMoreHomeChip else viewModel::loadMoreHome,
+                                        loadingMore = if (selectedHomeChip != null) homeChipLoadingMore else homeLoadingMore,
+                                        chips = homeChips,
+                                        selectedChip = selectedHomeChip,
+                                        onChipSelect = if (hideHomeChips) null else { chip ->
+                                            viewModel.selectHomeChip(chip)
+                                            // The chip row is at the head of the feed; a new feed starts there.
+                                            scope.launch { homeListState.scrollToItem(0) }
+                                        },
+                                        recentlyPlayedLoading = homeRecentlyPlayedLoading && !hideRecents,
+                                        topPicks = topPicks,
+                                        topPicksLoading = topPicksLoading,
+                                        listenerName = account?.name,
+                                        // Neither shelf is drawn without its callback.
+                                        onTopPickClick = openTopPick.takeUnless { hideTopPicks },
+                                        onMoodClick = playMood.takeUnless { hideHomeMoods },
+                                        onMoodsShowAll = { navigator.push(AppRoute.Moods) },
+                                        // Nothing on Home is seen while the greeting covers it.
+                                        artworkMotion = artworkMotion,
+                                        replayYear = replayYearBadge,
+                                        homeLayout = homeLayout,
+                                        onSantaCapTap = playChristmas,
+                                        onTopPickLongPress = { pick ->
+                                            pick.browseId?.let { browseId ->
+                                                onShelfLongPress(
+                                                    ShelfItem(
+                                                        title = pick.title,
+                                                        subtitle = pick.artistName.orEmpty(),
+                                                        thumbnailUrl = pick.images.firstOrNull(),
+                                                        videoId = null,
+                                                        browseId = browseId,
+                                                    ),
+                                                )
+                                            }
+                                        },
+                                    )
+                                }
                                 TAB_EXPLORE -> selectedMoodGenre?.let { category ->
                                     MoodGenrePlaylistsScreen(
                                         title = category.title,
